@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data: blob:; style-src 'unsafe-inline'; font-src data:; script-src 'unsafe-inline'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<title>Pinpoint</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%233f52da'/%3E%3Cpath fill='none' stroke='white' stroke-width='3' d='M6 13V6h7m6 0h7v7m0 6v7h-7m-6 0H6v-7'/%3E%3Ccircle cx='16' cy='16' r='3.5' fill='white'/%3E%3C/svg%3E">
+<style>/*css*/</style>
+</head>
+<body>
+<!--icons-->
+<header class="mast">
+  <h1><svg class="logo" viewBox="0 0 32 32" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="3.5" d="M3 12V6Q3 3 6 3H12M20 3H26Q29 3 29 6V12M29 20V26Q29 29 26 29H20M12 29H6Q3 29 3 26V20"/><circle cx="16" cy="16" r="5" fill="currentColor"/></svg>Pinpoint</h1>
+  <span class="sep titleSep"></span>
+  <div id="doc"><button id="title" title="Rename review">Untitled</button><span id="demo" hidden>Example</span></div>
+  <div class="space"></div>
+  <button class="button" id="open" title="Open screenshots or a saved review" aria-label="Open">{{FolderOpen}}<span>Open</span></button>
+  <button class="button outline" id="save" title="Save review with images and notes" aria-label="Save review">{{Save}}<span>Save</span></button>
+  <button class="button solid" id="paste" aria-keyshortcuts="Control+v" title="Paste image">{{ClipboardPaste}}<span>Paste image</span> <kbd class="key">Ctrl V</kbd></button>
+  <span class="sep helpSep"></span>
+  <button class="square" id="help" title="Help and shortcuts (?)" aria-label="Help and shortcuts">{{CircleHelp}}</button>
+</header>
+<main>
+  <section class="desk" aria-label="Workspace">
+    <div class="bar">
+      <div class="row" id="tools" role="group" aria-label="Tools">
+        <button class="button toggle" data-tool="mark" title="Mark an area (M)" aria-label="Mark" aria-pressed="true">{{SquareDashedMousePointer}}<span>Mark</span></button>
+        <button class="button toggle" data-tool="ruler" title="Measure pixels (R)" aria-label="Measure" aria-pressed="false">{{Ruler}}<span>Measure</span></button>
+        <button class="button toggle" data-tool="pan" title="Pan (H or hold Space)" aria-label="Pan" aria-pressed="false">{{Hand}}<span>Pan</span></button>
+      </div>
+      <span class="sep"></span>
+      <button id="undo" class="square" aria-label="Undo" title="Undo">{{Undo2}}</button>
+      <button id="redo" class="square" aria-label="Redo" title="Redo">{{Redo2}}</button>
+      <div class="space"></div>
+      <button class="button outline" id="compare" hidden>{{Images}}Compare</button>
+      <div class="switcher" id="modes" role="group" aria-label="Comparison view" hidden>
+        <button data-mode="before" title="Before (B to switch)" aria-pressed="true">Before</button>
+        <button data-mode="after" title="After (B to switch)" aria-pressed="false">After</button>
+        <button data-mode="split" title="Drag to compare (S)" aria-pressed="false">{{Columns2}}Split</button>
+        <button data-mode="diff" title="Highlight changed pixels (D)" aria-pressed="false">{{Blend}}Diff</button>
+      </div>
+      <button class="square" id="removeB" aria-label="Manage comparison" title="Manage comparison" hidden>{{Ellipsis}}</button>
+    </div>
+    <div id="stage">
+      <canvas id="board" tabindex="0" aria-label="Screenshot. Drag to mark an area or click to place a note."></canvas>
+      <div id="guides" aria-hidden="true" hidden></div>
+      <button id="first" class="button outline">{{ImagePlus}}Open a screenshot</button>
+      <div id="split" role="slider" tabindex="0" aria-valuemin="0" aria-label="Before image width" aria-valuenow="0" hidden><span>{{ChevronsLeftRight}}</span></div>
+      <canvas id="magnifier" aria-hidden="true" hidden></canvas>
+    </div>
+    <footer class="status">
+      <span id="dimensions" class="mono"></span><div class="space"></div>
+      <span id="tip">Drag to mark an area</span><div class="space"></div>
+      <button id="grid" class="square toggle" aria-label="Pixel grid" title="Toggle pixel grid (G)" aria-pressed="true" hidden>{{Grid2X2}}</button>
+      <div class="row" id="zoom">
+        <button id="minus" class="square" aria-label="Zoom out" title="Zoom out (−)">{{Minus}}</button>
+        <button id="scale" class="mono" title="Actual size (1)" aria-label="Actual size">100%</button>
+        <button id="plus" class="square" aria-label="Zoom in" title="Zoom in (+)">{{Plus}}</button>
+        <span class="sep"></span>
+        <button id="fit" class="square" title="Fit to window (0)" aria-label="Fit to window">{{Maximize}}</button>
+      </div>
+    </footer>
+  </section>
+  <aside aria-label="Review">
+    <section id="loupe" aria-label="Pixel inspector">
+      <div class="sectionhead">
+        <h2>Pixel lens <span id="lensSource" hidden></span></h2>
+        <button class="square toggle" aria-pressed="false" id="lock" title="Freeze pixel (L or right-click)" aria-label="Freeze pixel">{{LockOpen}}</button>
+      </div>
+      <canvas id="lens" aria-label="Enlarged pixels. Click a pixel to pin it." tabindex="0"></canvas>
+      <div class="row" id="pixel">
+        <span class="mono">X <span id="coordX">–</span></span><span class="mono">Y <span id="coordY">–</span></span>
+        <div class="space"></div>
+        <button class="mono" id="color" title="Copy color (C)" aria-label="Copy color"><span id="swatch"></span><span id="hex">–</span>{{Copy}}</button>
+      </div>
+      <div id="run" hidden></div>
+    </section>
+    <div class="sectionhead"><h2>Notes <span id="count"></span></h2>
+      <button id="visibility" class="square" title="Hide marks (V)" aria-label="Hide marks">{{Eye}}</button>
+    </div>
+    <div id="notes"></div>
+    <section id="differences" hidden aria-label="Pixel differences">
+      <div class="sectionhead">
+        <h2>Changes</h2>
+        <div class="row"><span id="filtered" class="mono" hidden></span><button id="tune" class="square toggle" title="Difference threshold" aria-label="Difference threshold" aria-expanded="false" aria-controls="sensitivity">{{SlidersHorizontal}}</button></div>
+      </div>
+      <div id="sensitivity" hidden>
+        <div class="row"><label for="threshold">Ignore channel shifts up to</label><div class="space"></div><output for="threshold" class="mono" id="amount">0 / 255</output></div>
+        <input id="threshold" type="range" min="0" max="255" step="1" value="0">
+      </div>
+      <button class="report" id="inside"><span class="dot"></span>Inside marks<span class="space"></span><span class="mono" id="insideN"></span>{{ChevronRight}}</button>
+      <button class="report" id="outside"><span class="dot"></span><span id="outsideTitle">Outside marks</span><span class="space"></span><span class="mono" id="outsideN"></span>{{ChevronRight}}</button>
+    </section>
+    <div class="actions">
+      <button class="button outline" id="export" title="Preview, copy or save an annotated image">{{ImageDown}}Export</button>
+      <button class="button solid" id="copy">{{Copy}}Copy prompt</button>
+    </div>
+  </aside>
+</main>
+<dialog id="region" aria-labelledby="regionTitle">
+  <div class="dialoghead"><h2 id="regionTitle">Changes</h2><button class="square" data-close aria-label="Close">{{X}}</button></div>
+  <div class="crops">
+    <figure><figcaption>Before</figcaption><canvas id="cropA" aria-label="Original area"></canvas></figure>
+    <figure><figcaption>After</figcaption><canvas id="cropB" aria-label="Updated area"></canvas></figure>
+  </div>
+  <div class="row" id="regionMeta"><span class="mono" id="regionInfo"></span>
+    <div class="space"></div>
+    <div class="row" id="groupNav">
+      <button class="square" id="prevRegion" aria-label="Previous change">{{ChevronLeft}}</button>
+      <span class="mono" id="regionIdx"></span>
+      <button class="square" id="nextRegion" aria-label="Next change">{{ChevronRight}}</button>
+    </div>
+  </div>
+  <div class="dialogfoot">
+    <button class="button outline" id="locate">{{ScanSearch}}Show on canvas</button>
+    <button class="button solid" id="markChange" autofocus>{{SquareDashedMousePointer}}Add note</button>
+  </div>
+</dialog>
+<!--dialogs-->
+<input id="picker" type="file" accept="image/png,image/jpeg,image/webp,.pinpoint" multiple hidden>
+<div id="drop" hidden>{{ImagePlus}}Drop to open</div>
+<div id="alert" role="alert" hidden></div>
+<div id="announce" class="sr" aria-live="polite"></div>
+<script>
+'use strict';
+(()=>{
+/*app*/
+})();
+</script>
+<!--licenses-->
+</body>
+</html>

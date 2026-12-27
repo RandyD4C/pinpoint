@@ -1,0 +1,55 @@
+const pw=require('playwright'),assert=require('node:assert/strict'),{pathToFileURL}=require('node:url'),path=require('node:path')
+const {PNG}=require('pngjs')
+const png=new PNG({width:480,height:300})
+for(let y=0;y<300;y++)for(let x=0;x<480;x++){
+ const c=y>=149&&y<152&&x>30&&x<420?[0x36,0x57,0xdf,255]:[255,245,200,255]
+ png.data.set(c,4*(480*y+x))
+}
+const file={name:'alignment.png',mimeType:'image/png',buffer:PNG.sync.write(png)}
+;(async()=>{
+for(const key of process.argv.slice(2)){
+ const b=await (pw[key]||pw.chromium).launch({headless:true,...(pw[key]?{}:{channel:key})})
+ try{
+ const p=await b.newPage({viewport:{width:1280,height:800},deviceScaleFactor:key==='webkit'?1:1.5,offline:key!=='webkit'})
+ p.setDefaultTimeout(3200)
+ const errors=[]
+ p.on('pageerror',err=>errors.push(err.message));p.on('request',r=>{if(/^https?:/.test(r.url()))errors.push(r.url())})
+ await p.goto(pathToFileURL(path.resolve(__dirname,'..','Pinpoint.html')).href)
+ await p.locator('#picker').setInputFiles(file)
+ await p.getByText('480 × 300 px',{exact:true}).waitFor()
+ await p.getByRole('button',{name:'Measure'}).click()
+ const pos=await p.locator('#board').boundingBox()
+ const x=Math.round(pos.x+pos.width/2),y=Math.round(pos.y+pos.height/2)
+ await p.mouse.move(x,y)
+ assert.equal(await p.locator('#hex').textContent(),'#3657DF')
+ await p.mouse.click(x,y)
+ await p.keyboard.press('Escape')
+ assert.match(await p.locator('#notes').innerText(),/3 px solid/)
+ await p.getByRole('button',{name:'Actual size'}).click()
+ await p.keyboard.press('l')
+ await p.keyboard.press('ArrowDown')
+ await p.keyboard.press('ArrowDown')
+ assert.equal(await p.locator('#hex').textContent(),'#FFF5C8')
+ await p.keyboard.press('l')
+ await p.keyboard.press('m')
+ for(let i=0;i<20&&await p.locator('#scale').innerText()!=='800%';i++) await p.keyboard.press('=')
+ assert.equal(await p.locator('#scale').innerText(),'800%')
+ await p.mouse.move(x+80,y+80)
+ await p.mouse.down()
+ await p.mouse.move(x+80+8*18,y+80+8*9,{steps:5})
+ await p.mouse.up()
+ await p.keyboard.type('Align with left edge')
+ await p.keyboard.press('Enter')
+ assert.match(await p.locator('#notes').innerText(),/18 × 9 px/)
+ await p.keyboard.press('Control+z')
+ assert.equal(await p.locator('#notes textarea').last().inputValue(),'')
+ await p.keyboard.press('Control+z')
+ assert.equal(await p.locator('#notes textarea').count(),1)
+ await p.keyboard.press('Control+y')
+ await p.keyboard.press('Control+y')
+ assert.equal(await p.locator('#notes textarea').last().inputValue(),'Align with left edge')
+ assert.deepEqual(errors,[])
+ console.log(key,'scaled measurement, sampling, pixel lock, zoom, undo / redo OK')
+ }finally{await b.close()}
+}
+})().catch(e=>{console.error(e);process.exitCode=1})

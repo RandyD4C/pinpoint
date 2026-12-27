@@ -1,0 +1,21 @@
+{
+  "name": "pinpoint",
+  "private": true,
+  "description": "Offline screenshot review, pixel inspection, and visual comparisons in one HTML file.",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "build": "node build.cjs",
+    "art": "node art.cjs",
+    "test": "node tests/run.cjs"
+  },
+  "devDependencies": {
+    "@fontsource-variable/geist": "6.0.1",
+    "@fontsource-variable/geist-mono": "6.0.1",
+    "axe-core": "4.14.1",
+    "lucide": "1.8.0",
+    "playwright": "1.62.1",
+    "pngjs": "7.0.0"
+  }
+}

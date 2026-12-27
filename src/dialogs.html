@@ -1,0 +1,72 @@
+<dialog id="exporter" aria-labelledby="exportTitle">
+  <div class="dialoghead"><h2 id="exportTitle">Export review</h2><button class="square" data-close aria-label="Close">{{X}}</button></div>
+  <div id="exportOptions" class="row">
+    <div class="switcher" role="group" aria-label="Export format">
+      <button id="asImage" aria-pressed="true" autofocus>{{Image}}Image</button>
+      <button id="asText" aria-pressed="false">{{TextAlignStart}}Prompt</button>
+    </div><div class="space"></div>
+    <label id="limited"><input type="checkbox" id="cropOnly"> Marked areas only</label>
+  </div>
+  <div id="proof" tabindex="0" aria-label="Image preview"><canvas id="sheet" aria-label="Review image"></canvas></div>
+  <textarea id="prompt" readonly aria-label="Generated prompt" hidden></textarea>
+  <div id="exportMessage" role="status" hidden></div>
+  <div class="dialogfoot">
+    <span class="mono" id="fileSize"></span><div class="space"></div>
+    <button id="download" class="button outline">{{Download}}<span id="saveLabel">Download PNG</span></button>
+    <button id="copyImage" class="button solid">{{Copy}}Copy image</button>
+    <button id="copyText" class="button solid" hidden>{{Copy}}Copy prompt</button>
+  </div>
+</dialog>
+<dialog id="incoming" aria-labelledby="incomingTitle">
+  <div class="dialoghead"><h2 id="incomingTitle">Use this screenshot</h2><button class="square" data-close aria-label="Cancel">{{X}}</button></div>
+  <div class="dialogbody">
+    <canvas id="thumb" aria-label="New screenshot"></canvas>
+    <div class="row fileinfo"><strong id="newName"></strong><div class="space"></div><span id="newSize" class="mono"></span></div>
+    <p id="explain"></p>
+  </div>
+  <div class="dialogfoot">
+    <button class="button outline" id="newReview">Start new review</button>
+    <button class="button solid" id="addAfter" autofocus>{{Images}}Compare</button>
+  </div>
+</dialog>
+<dialog id="manage" aria-labelledby="manageTitle">
+  <div class="dialoghead"><h2 id="manageTitle">Comparison</h2><button class="square" data-close aria-label="Cancel">{{X}}</button></div>
+  <div class="dialogbody"><p>Swap the two images or remove the after image. Your marks stay in place.</p></div>
+  <div class="dialogfoot">
+    <button class="button outline" id="discardAfter">{{Trash2}}Remove after</button>
+    <button class="button solid" id="swap" autofocus>{{ArrowLeftRight}}Swap images</button>
+  </div>
+</dialog>
+<dialog id="rename" aria-labelledby="renameLabel">
+  <div class="dialoghead"><h2 id="renameLabel">Review name</h2><button class="square" data-close aria-label="Cancel">{{X}}</button></div>
+  <div class="dialogbody"><input id="newTitle" type="text" maxlength="120" aria-label="Review name" autofocus></div>
+  <div class="dialogfoot"><button class="button outline" data-close>Cancel</button><button class="button solid" id="renameGo">Rename</button></div>
+</dialog>
+<dialog id="unsaved" aria-labelledby="unsavedLabel">
+  <div class="dialoghead"><h2 id="unsavedLabel">Replace this review?</h2><button class="square" data-close aria-label="Cancel">{{X}}</button></div>
+  <div class="dialogbody"><p>Your changes are only in this tab. Save a copy to keep them.</p></div>
+  <div class="dialogfoot"><button data-close class="button">Cancel</button><button id="replace" class="button outline">Discard</button><button class="button solid" id="keep" autofocus>Save a copy</button></div>
+</dialog>
+<dialog id="guide" aria-labelledby="guideLabel">
+  <div class="dialoghead"><h2 id="guideLabel">Using Pinpoint</h2><button class="square" data-close aria-label="Close">{{X}}</button></div>
+  <div class="dialogbody">
+    <p>Paste or drop a screenshot. Click or drag to mark a spot, then type a note. Drag the corners to resize it.</p>
+    <p>Paste a second capture at the same size. Select <b>Outside marks</b> to inspect changes beyond your notes. Rulers do not count as marked areas.</p>
+    <p>In <b>Measure</b>, click a line to measure its shortest solid-color span or drag between two points. Hold Shift to stay on one axis.</p>
+    <p><b>Copy prompt</b> gives you a brief to paste into your coding assistant. Use <b>Export</b> for an annotated PNG or to preview the prompt.</p>
+    <dl id="keys">
+      <div><dt>Mark, measure, pan</dt><dd><kbd>M</kbd><kbd>R</kbd><kbd>H</kbd></dd></div>
+      <div><dt>Pan while marking</dt><dd><kbd>Space</kbd> + drag</dd></div>
+      <div><dt>Mark within another area</dt><dd><kbd>Alt</kbd> + drag</dd></div>
+      <div><dt>Zoom, fit, actual size</dt><dd><kbd>−</kbd><kbd>+</kbd><kbd>0</kbd><kbd>1</kbd></dd></div>
+      <div><dt>Pin a pixel, copy color</dt><dd><kbd>L</kbd><kbd>C</kbd></dd></div>
+      <div><dt>Mark or measure pinned pixel</dt><dd><kbd>Enter</kbd></dd></div>
+      <div><dt>Move pin or mark by 1 px</dt><dd><kbd>Arrow keys</kbd></dd></div>
+      <div><dt>Resize selected area</dt><dd><kbd>Shift</kbd> + <kbd>Arrow</kbd></dd></div>
+      <div><dt>Show marks, pixel grid</dt><dd><kbd>V</kbd><kbd>G</kbd></dd></div>
+      <div><dt>Switch images, split, diff</dt><dd><kbd>B</kbd><kbd>S</kbd><kbd>D</kbd></dd></div>
+    </dl>
+    <p>Pinpoint works locally. Use <b>Save</b> to keep both images and your notes in a .pinpoint file. Reopen it with <b>Open</b> or drop it here.</p>
+  </div>
+  <div class="dialogfoot"><button class="button outline" id="loadDemo">Open example</button><button class="button solid" data-close autofocus>Done</button></div>
+</dialog>
